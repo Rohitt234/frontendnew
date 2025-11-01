@@ -29,14 +29,19 @@
   <main class="container" style="padding:20px 0">
     <h2 class="section-title">Admin Overview</h2>
     <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
-      <section class="card">
-        <h3>Pending Questions</h3>
+      <section class="card" style="grid-column: 1 / -1">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <!-- <h3>Pending Questions</h3> -->
+          <h3>Pending Answers</h3>
+          <button id="refreshPendingAnswers" class="btn btn-secondary">Refresh</button>
+
+        </div>
         <ul id="pendingQuestions"></ul>
       </section>
-      <section class="card">
-        <h3>Pending Answers</h3>
+      <!-- <section class="card">
+        <h3>Pending Questions</h3>
         <ul id="pendingAnswers"></ul>
-      </section>
+      </section> -->
       <section class="card" style="grid-column: 1 / -1">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <h3>Pending Experts</h3>
