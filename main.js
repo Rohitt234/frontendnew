@@ -458,7 +458,7 @@ let MOCK_MODE = false; // auto-enabled on first API failure
   async function loadCropRecommendations(container) {
     try {
       const crops = await apiCall('/crops');
-      renderRecommendations(container, crops.slice(0, 6));
+      renderRecommendations(container, crops);
     } catch (error) {
       console.error('Failed to load crops:', error);
       // MOCK_MODE = true;
@@ -491,13 +491,13 @@ let MOCK_MODE = false; // auto-enabled on first API failure
   async function rendercrops(id) { 
             const endpoint = `/crops/${id}`;
             let cropDetails;
-
             // Simple loading state
             document.body.insertAdjacentHTML('beforeend', '<div id="loading-spinner" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.8);z-index:1001;display:flex;justify-content:center;align-items:center;"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-700"></div><p class="ml-3 text-green-700">Fetching data...</p></div>');
             const loadingSpinner = document.getElementById('loading-spinner');
 
             try {
                 cropDetails = await apiCall(endpoint);
+                console.log(cropDetails);
             } catch (error) {
                 console.error("Failed to fetch crop details:", error);
                 // The original code called closeCropModal(), which was undefined.
@@ -840,6 +840,109 @@ let MOCK_MODE = false; // auto-enabled on first API failure
     `).join('');
   }
   
+
+const weatherForm = document.querySelector('.weather-form');
+  const cityInput = document.querySelector('.cityInput');
+  const weatherContainer = document.querySelector('.weather-container');
+  const apikey = "1fa054f6d734c19ad2bd0d70727ff9f1";
+
+  weatherForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const city = cityInput.value;
+      if(city){
+          const data = await getWeatherData(city);
+          displayWeatherInfo(data);
+      } else {
+          displayError("Please enter a city:");
+      }
+  });
+
+  async function getWeatherData(city){
+      try {
+          // 👇 changed units=imperial → units=metric (for Celsius)
+          const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apikey}`;
+          const response = await fetch(url);
+
+          if(!response.ok){
+              throw new Error("Could not fetch weather data");
+          }
+
+          const data = await response.json();
+          return data;
+      } catch (error) {
+          displayError(error.message);
+          return null;
+      }
+  }
+
+  function displayWeatherInfo(data){
+      if(!data) return;
+
+      const {name, main, weather} = data;
+      const emoji = getWeatherEmoji(weather[0].id);
+
+      weatherContainer.textContent = "";
+      weatherContainer.style.display = "flex";
+
+      const weatherEmoji = document.createElement("h1");
+      weatherEmoji.classList.add("weatherEmoji");
+      weatherEmoji.textContent = emoji;
+
+      const cityName = document.createElement("p");
+      cityName.classList.add("cityName");
+      cityName.textContent = name;
+
+      const temperature = document.createElement("p");
+      temperature.classList.add("temperature");
+      // 👇 Now shows °C instead of °F
+      temperature.textContent = `${main.temp}°C`;
+
+      const description = document.createElement("p");
+      description.classList.add("description");
+      description.textContent = weather[0].description;
+
+      const humidity = document.createElement("p");
+      humidity.classList.add("humidity");
+      humidity.textContent = `Humidity: ${main.humidity}%`;
+
+      weatherContainer.appendChild(weatherEmoji);
+      weatherContainer.appendChild(cityName);
+      weatherContainer.appendChild(temperature);
+      weatherContainer.appendChild(description);
+      weatherContainer.appendChild(humidity);
+  }
+
+  function getWeatherEmoji(weatherId){
+      if(weatherId >= 200 && weatherId < 300){
+          return "⛈️";
+      } else if(weatherId >= 300 && weatherId < 400){
+          return "🌧️";
+      } else if(weatherId >= 500 && weatherId < 600){
+          return "🌧️";
+      } else if(weatherId >= 600 && weatherId < 700){
+          return "❄️";
+      } else if(weatherId >= 700 && weatherId < 800){
+          return "🌫️";
+      } else if(weatherId === 800){
+          return "☀️";
+      } else if(weatherId >= 801 && weatherId < 810){
+          return "☁️";
+      } else{
+          return "🌤️";
+      }
+  }
+
+  function displayError(message){
+      const errorDisplay = document.createElement("p");
+      errorDisplay.textContent = message;
+      errorDisplay.classList.add("errorDisplay");
+
+      weatherContainer.textContent = "";
+      weatherContainer.style.display = "flex";
+      weatherContainer.appendChild(errorDisplay);
+  }
+
+
   // EXPOSE GLOBAL FUNCTIONS TO FIX ONCLICK ERRORS
   window.rendercrops = rendercrops;
   window.closeModal = closeModal; // Expose closeModal globally to be used in the new onclick handler inside rendercrops
